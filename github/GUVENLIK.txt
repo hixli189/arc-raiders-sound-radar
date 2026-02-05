@@ -1,0 +1,16 @@
+========================================
+  YAKALANMAMAK İÇİN (ANTİ-CHEAT / BAN)
+========================================
+
+• Bu uygulama oyuna HİÇ dokunmaz: bellek okuma, süreç erişimi, enjeksiyon YOK.
+  Sadece Windows ses girişinden (Stereo Mix / sanal kablo) dinler.
+
+• Pencere adı: "Ses Görselleştirici" ve "Ses Özellikleri" – oyun adı geçmez.
+
+• Yönetici olarak çalıştırma. Oyun açıkken Auto Hotkey / makro / Auto Clicker KAPALI olsun.
+
+• Klasör adını sıradan yap: "SesViz" veya "SesAraci" gibi (oyun adı içermesin).
+
+• Başlatmak için Baslat.vbs kullan (CMD açılmaz).
+
+Detay: ANTI-CHEAT-UYUM.md ve YASAKLAR-ANTI-CHEAT.md

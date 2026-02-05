@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Radar - Mobil</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #0d1117; color: #c9d1d9; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 8px; }
+    h1 { font-size: 1rem; color: #58a6ff; margin-bottom: 4px; }
+    .url { font-size: 0.7rem; color: #8b949e; word-break: break-all; margin-bottom: 8px; }
+    #radar { background: #161b22; border-radius: 50%; border: 2px solid #30363d; }
+    .status { font-size: 0.85rem; color: #8b949e; margin-top: 8px; text-align: center; max-width: 100%; }
+    .mode { font-weight: bold; color: #58a6ff; }
+    .err { color: #f85149; }
+    .ok { color: #3fb950; }
+  </style>
+</head>
+<body>
+  <h1>Ses Radar (Mobil)</h1>
+  <p class="url" id="url">Bağlanıyor...</p>
+  <canvas id="radar" width="320" height="320"></canvas>
+  <p class="status" id="status">--</p>
+  <script>
+    const DISTANCE_TO_RADIUS = { "sessiz": 0, "çok yakın": 0.2, "yakın": 0.4, "orta": 0.6, "uzak": 0.8, "çok uzak": 1 };
+    const SOUND_COLORS = { "yürüme": "#3fb950", "koşma": "#2ea043", "robot": "#58a6ff", "robot (arama)": "#79c0ff", "robot (savaş)": "#1f6feb", "robot (bekleme)": "#58a6ff", "kapı": "#d29922", "cam kırılma": "#f85149", "silah": "#ff7b72", "pompalı": "#bd6b00", "tüfek": "#ff7b72", "tabanca / keskin": "#ffa657", "patlama": "#bd6b00", "mermi": "#a371f7", "sırt / envanter": "#79c0ff", "ortam": "#6e7681", "diğer": "#8b949e", "sessiz": "#484f58" };
+
+    const canvas = document.getElementById("radar");
+    const ctx = canvas.getContext("2d");
+    const cx = canvas.width / 2;
+    const s = (canvas.width / 2) * 0.9;
+
+    function angleToXY(angleDeg, radiusFrac) {
+      const a = (angleDeg % 360) * Math.PI / 180;
+      const r = radiusFrac * s;
+      return { x: cx + r * Math.cos(-a), y: cx - r * Math.sin(-a) };
+    }
+
+    function draw() {
+      ctx.fillStyle = "#161b22";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#30363d";
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        ctx.beginPath();
+        ctx.arc(cx, cx, s * (i / 4), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#58a6ff";
+      ctx.beginPath();
+      ctx.arc(cx, cx, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#1f6feb";
+      ctx.stroke();
+      for (let deg = 0; deg < 360; deg += 45) {
+        const a = (deg * Math.PI / 180);
+        ctx.beginPath();
+        ctx.moveTo(cx, cx);
+        ctx.lineTo(cx + s * Math.cos(-a), cx - s * Math.sin(-a));
+        ctx.strokeStyle = "#21262d";
+        ctx.stroke();
+      }
+      const labels = [[0,"SAĞ"],[45,"AR-SAĞ"],[90,"ARKA"],[135,"AR-SOL"],[180,"SOL"],[225,"ÖN-SOL"],[270,"ÖN"],[315,"ÖN-SAĞ"]];
+      ctx.fillStyle = "#6e7681";
+      ctx.font = "10px system-ui";
+      labels.forEach(([deg, txt]) => {
+        const a = (deg * Math.PI / 180);
+        const lx = cx + (s * 1.04) * Math.cos(-a);
+        const ly = cx - (s * 1.04) * Math.sin(-a);
+        ctx.textAlign = deg === 0 ? "left" : deg === 180 ? "right" : "center";
+        ctx.fillText(txt, lx, ly);
+      });
+    }
+
+    function update(state) {
+      draw();
+      if (!state) return;
+      const events = state.events || [];
+      const cur = state.current;
+      const ctype = state.current_type || "";
+      const conf = state.current_confidence || 0;
+
+      events.forEach((ev, i) => {
+        const r = 0.05 + (DISTANCE_TO_RADIUS[ev.distance_label] || 0.5) * 0.9;
+        const { x, y } = angleToXY(ev.angle_deg, Math.abs(ev.balance || 1) < 0.25 ? 0.05 : r);
+        const color = SOUND_COLORS[ev.sound_type] || "#8b949e";
+        const size = 3 + (events.length > 1 ? (i / (events.length - 1)) * 4 : 2);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (cur && !cur.is_silent && ctype && ctype !== "sessiz" && conf > 0.2) {
+        const rFrac = Math.abs(cur.balance || 1) < 0.25 ? 0.05 : (DISTANCE_TO_RADIUS[cur.distance] || 0.5);
+        const { x, y } = angleToXY(cur.angle_deg, rFrac);
+        ctx.strokeStyle = "#ffa657";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, 12, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#ffa657";
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        const a = (-cur.angle_deg * Math.PI / 180);
+        const ax = x + 14 * Math.cos(a);
+        const ay = y - 14 * Math.sin(a);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(ax, ay);
+        ctx.stroke();
+      }
+
+      let st = state.mode || "";
+      if (cur) {
+        const dir = Math.abs(cur.balance || 1) < 0.25 ? "Merkez" : (Math.round(cur.angle_deg) % 360) + "°";
+        st += " | Yön: " + dir + " | Mesafe: " + (cur.distance || "--") + " | " + (ctype || "--");
+        if (cur.elevation) st += " | " + cur.elevation;
+        const fp = cur.front_probability;
+        if (fp != null && state.channel_mode === "stereo") st += " | Ön %" + Math.round(fp * 100) + " / Arka %" + Math.round((1 - fp) * 100);
+      }
+      document.getElementById("status").textContent = st || "--";
+      document.getElementById("status").className = "status ok";
+    }
+
+    function poll() {
+      const base = location.origin;
+      fetch(base + "/state").then(r => r.json()).then(update).catch(() => {
+        document.getElementById("status").textContent = "PC'ye bağlanılamıyor. Aynı WiFi'da mısınız?";
+        document.getElementById("status").className = "status err";
+      });
+    }
+
+    document.getElementById("url").textContent = "Telefonda: " + location.href;
+    draw();
+    poll();
+    setInterval(poll, 80);
+  </script>
+</body>
+</html>

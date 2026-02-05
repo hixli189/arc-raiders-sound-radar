@@ -1,0 +1,6 @@
+{
+  "device": "loopback:0",
+  "suppress_footsteps": false,
+  "footstep_rms_pct": 50,
+  "distance_near_pct": 50
+}

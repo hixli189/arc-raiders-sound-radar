@@ -1,0 +1,67 @@
+========================================
+  SES GÖRSELLEŞTİRİCİ - NASIL AÇILIR
+========================================
+
+Pencere ve yol oyunla ilişkilendirilmeyecek şekilde ayarlanmıştır.
+
+--- İlk kurulum (bir kez) ---
+
+"Açılamadı: No module named 'sounddevice'" hatası alıyorsan paketleri kur:
+
+  Bu klasörde CMD aç (Shift + sağ tık -> "PowerShell penceresini burada aç" veya "Terminal aç").
+  Sonra:
+
+    .venv\Scripts\activate
+    pip install -r requirements.txt
+
+  Venv yoksa önce: python -m venv .venv   sonra yukarıdaki iki satır.
+
+--- Hızlı açılış (CMD açılmaz) ---
+
+1. Bu klasörde "Baslat.vbs" dosyasına çift tıkla.
+   CMD penceresi hiç açılmaz, sadece "Ses Özellikleri" penceresi gelir.
+
+2. "Görselleştiriciyi Başlat" düğmesine tıkla.
+
+3. Asıl uygulama açılır; pencere adı: "Ses Görselleştirici".
+
+(İstersen run.bat / SesViz.bat da kullanılabilir; onlarda CMD açılır.)
+
+--- Ses çubuğu ve 10 sn kayıt (güncel arayüz) ---
+
+• Açılan pencerede "Ses girişi (ses geliyor mu?)" kutusu vardır:
+  - Yeşil çubuk doluyorsa / "Ses geliyor" yazıyorsa uygulama ses alıyor.
+  - "Ses yok" kırmızı yazıyorsa ses gelmiyor (cihaz veya pyaudiowpatch kontrol et).
+
+• "10 saniye kaydet" butonuna tıkla; 10 sn ses çal (YouTube vb.); kayıt bitince
+  aynı klasörde test_kayit_10sn_*.wav oluşur. Dosyayı çalıp dinleyerek sesin
+  gelip gelmediğini anlarsın.
+
+• Değişiklikler görünmüyorsa: Uygulamayı tamamen KAPATIP tekrar aç.
+  Veya "AppDogrudan.bat" dosyasına çift tıkla (güncel app.py doğrudan açılır).
+
+--- Göze batmaması için (isteğe bağlı) ---
+
+• Klasörü başka bir yere kopyalayıp adını değiştir:
+  Örn: "SesViz" veya "SesAraci" gibi sıradan bir isim.
+  Böylece yol (path) oyun adı içermez.
+
+• run.bat yerine kendi kısayolunu oluşturabilirsin;
+  kısayol adı da sıradan olsun (örn. "Ses Aracı").
+
+• Yönetici olarak çalıştırma (gerek yok).
+• Aynı anda Auto Hotkey / makro / Auto Clicker kapalı olsun.
+
+--- Ses girişi ---
+
+Uygulama Windows’un varsayılan ses girişinden dinler.
+Bu uygulama sadece sesi dinler; sesi cihazlara GÖNDERMEZ.
+
+Kulaklığa ses gelsin + uygulama aynı sesi alsın:
+  Windows Ses -> Kayıttan Yürüt -> Varsayılan = PUSAT yap.
+  Uygulamada "Tüm PC sesi (çıkış) - PUSAT" seç. Hem duyarsın hem radar çalışır.
+
+Aynı sesi 2 cihaza (Steam + kulaklık) vermek: Voicemeeter (ücretsiz) kullan;
+Windows varsayılan çıkış tek cihaza gider, Voicemeeter ile iki çıkışa yollayabilirsin.
+
+========================================
